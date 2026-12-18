@@ -57,8 +57,9 @@ So I built a small tool around that one decision: look at the batches in stock, 
 
 **Other**
 - Data saved in the browser (`localStorage`)
-- "Reset sample data" button to start over
+- "Reset sample data" button to start over: press and hold, so nobody wipes their batches by accident
 - Responsive layout
+- Small animations that explain what changed: summary numbers roll to the new value, a checkmark draws itself when a batch is received (all turned off when the OS asks for reduced motion)
 - Unit tests for the business rules
 
 ---

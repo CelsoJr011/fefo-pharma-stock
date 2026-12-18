@@ -1,6 +1,7 @@
 import { daysUntilExpiry, getBatchStatus, sortByFefo, suggestPicking, summarize } from './fefo.js';
 import { buildSampleBatches } from './sample-data.js';
 import { LANGUAGES, detectLanguage, saveLanguage, translate, hasTranslation } from './i18n.js';
+import { rollNumber, holdToConfirm, CHECK_SVG } from './motion.js';
 
 const STORAGE_KEY = 'fefo-pharma-stock:batches';
 
@@ -78,6 +79,9 @@ function applyStaticTranslations() {
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
     el.setAttribute('aria-label', t(el.dataset.i18nAria));
   });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
 
   document.querySelectorAll('[data-lang]').forEach((button) => {
     const active = button.dataset.lang === lang;
@@ -100,13 +104,20 @@ function renderSummary() {
     { label: t('summary.coldChain'), value: s.coldChain },
   ];
 
-  document.getElementById('summary').innerHTML = cards
-    .map((c) => `
-      <div class="card ${c.css ?? ''}">
-        <div class="label">${c.label}</div>
-        <div class="value">${c.value}</div>
-      </div>`)
-    .join('');
+  // Cards are created once and then only updated, so the numbers can roll
+  // from the old value to the new one instead of being redrawn from scratch.
+  const box = document.getElementById('summary');
+  cards.forEach((c, i) => {
+    let card = box.children[i];
+    if (!card) {
+      card = document.createElement('div');
+      card.className = `card ${c.css ?? ''}`.trim();
+      card.innerHTML = '<div class="label"></div><div class="value roll"></div>';
+      box.append(card);
+    }
+    card.querySelector('.label').textContent = c.label;
+    rollNumber(card.querySelector('.value'), c.value);
+  });
 }
 
 function renderTable() {
@@ -215,6 +226,9 @@ function showFormMessage(text, type) {
   const message = document.getElementById('form-message');
   message.textContent = text;
   message.className = `form-message ${type}`;
+  // A check that draws itself next to "Batch received" — the eye catches
+  // the movement even when it's looking at the form, not at the message.
+  if (type === 'success') message.insertAdjacentHTML('afterbegin', CHECK_SVG);
 }
 
 // --- events --------------------------------------------------------------
@@ -295,11 +309,15 @@ document.getElementById('batch-rows').addEventListener('click', (event) => {
 document.getElementById('search').addEventListener('input', renderTable);
 document.getElementById('status-filter').addEventListener('change', renderTable);
 
-document.getElementById('reset-data').addEventListener('click', () => {
-  batches = buildSampleBatches();
-  lastPicking = null;
-  saveBatches();
-  renderAll();
+// Resetting throws away every batch the user typed in, so it's a
+// press-and-hold instead of a click: let go early and nothing happens.
+holdToConfirm(document.getElementById('reset-data'), {
+  onConfirm() {
+    batches = buildSampleBatches();
+    lastPicking = null;
+    saveBatches();
+    renderAll();
+  },
 });
 
 renderAll();
