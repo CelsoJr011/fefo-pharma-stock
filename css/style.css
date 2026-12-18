@@ -197,3 +197,70 @@ th { color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: 
 @media (max-width: 600px) {
   .topbar { flex-direction: column; align-items: flex-start; padding: 1rem; }
 }
+
+/* --- motion ---------------------------------------------------------------
+   Kept small on purpose: each animation explains a change on the screen. */
+
+/* Number that rolls: each digit is a column 0–9 that slides into place. */
+.roll { display: inline-flex; font-variant-numeric: tabular-nums; }
+.roll-digit { display: inline-block; height: 1em; line-height: 1; overflow: hidden; }
+.roll-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.card .value.roll { line-height: 1; padding: 0.2em 0 0.15em; }
+.roll-strip > span, .roll-sep { display: block; height: 1em; line-height: 1; }
+.roll-pop { animation: roll-pop 0.45s ease-out; }
+@keyframes roll-pop {
+  from { transform: translateY(0.35em); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Hold to confirm: the button fills while held, empties if released early. */
+.btn-hold {
+  --hold: 0;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.15s ease;
+}
+/* The fill is a pseudo-element so the button's own hover background
+   doesn't cover it. */
+.btn-hold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scaleX(var(--hold));
+  transform-origin: left;
+  pointer-events: none;
+}
+.btn-hold.holding { transform: scale(0.97); }
+.btn-hold.hold-done::before { background: rgba(255, 255, 255, 0.5); }
+
+/* Checkmark that draws itself (circle first, then the tick). */
+.draw-check {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  margin-right: 0.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.draw-check circle,
+.draw-check path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.draw-check circle { animation: draw 0.45s ease-out forwards; }
+.draw-check path { animation: draw 0.3s 0.4s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-strip, .btn-hold { transition: none; }
+  .roll-pop { animation: none; }
+  .draw-check circle, .draw-check path { animation: none; stroke-dashoffset: 0; }
+}

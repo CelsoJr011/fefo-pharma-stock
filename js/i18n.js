@@ -12,6 +12,7 @@ const messages = {
     'page.title': 'FEFO Pharma Stock — batch & expiry control',
     'header.subtitle': 'Batch & expiry control for a pharmaceutical warehouse',
     'header.reset': 'Reset sample data',
+    'header.resetHold': 'Press and hold to reset — your batches will be replaced by the sample data',
     'header.language': 'Language',
 
     'summary.label': 'Stock summary',
@@ -97,6 +98,7 @@ const messages = {
     'page.title': 'FEFO Pharma Stock — controle de lotes e validade',
     'header.subtitle': 'Controle de lotes e validade para um centro de distribuição de medicamentos',
     'header.reset': 'Restaurar dados de exemplo',
+    'header.resetHold': 'Segure para restaurar — seus lotes serão trocados pelos dados de exemplo',
     'header.language': 'Idioma',
 
     'summary.label': 'Resumo do estoque',
@@ -182,6 +184,7 @@ const messages = {
     'page.title': 'FEFO Pharma Stock — gestion des lots et des dates de péremption',
     'header.subtitle': 'Gestion des lots et des dates de péremption pour un entrepôt pharmaceutique',
     'header.reset': 'Réinitialiser les données',
+    'header.resetHold': 'Maintenez appuyé pour réinitialiser — vos lots seront remplacés par les données d’exemple',
     'header.language': 'Langue',
 
     'summary.label': 'Résumé du stock',
